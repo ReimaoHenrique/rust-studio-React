@@ -1,0 +1,109 @@
+"use client"
+
+import {
+  ColumnDef,
+  flexRender,
+  getCoreRowModel,
+  useReactTable,
+} from "@tanstack/react-table"
+
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table"
+
+import FormDialog from "./FormDialog"
+import { Button } from "./ui/button"
+import { DataShape } from "@/lib/columns"
+
+interface DataTableProps<TData, TValue> {
+  columns: ColumnDef<TData, TValue>[]
+  data: TData[]
+  tableName: string;
+}
+
+export function DataTable<TData extends DataShape, TValue>({
+  columns,
+  data,
+  tableName
+}: DataTableProps<TData, TValue>) {
+  const table = useReactTable({
+    data,
+    columns,
+    getCoreRowModel: getCoreRowModel(),
+  })
+
+  // Get field names for the form, excluding 'id' and 'actions'
+  const formFields = columns
+    .map(col => (col as any).accessorKey)
+    .filter(key => key && key !== 'id');
+
+  const handleAdd = (formData: DataShape) => {
+    console.log("Adding new item (UI only):", formData);
+    // In a real app, you would call the API and refetch data.
+    // Here we could add it to the local state for a better demo,
+    // but for now we just log it.
+  };
+
+  return (
+    <div>
+       <div className="flex items-center justify-end py-4">
+        <FormDialog
+          trigger={<Button>Add New</Button>}
+          title={`Add New ${tableName.slice(0, -1)}`}
+          description={`Enter the details for the new ${tableName.slice(0, -1)}.`}
+          fields={formFields}
+          onSubmit={handleAdd}
+        />
+      </div>
+      <div className="rounded-md border">
+        <Table>
+          <TableHeader>
+            {table.getHeaderGroups().map((headerGroup) => (
+              <TableRow key={headerGroup.id}>
+                {headerGroup.headers.map((header) => {
+                  return (
+                    <TableHead key={header.id}>
+                      {header.isPlaceholder
+                        ? null
+                        : flexRender(
+                            header.column.columnDef.header,
+                            header.getContext()
+                          )}
+                    </TableHead>
+                  )
+                })}
+              </TableRow>
+            ))}
+          </TableHeader>
+          <TableBody>
+            {table.getRowModel().rows?.length ? (
+              table.getRowModel().rows.map((row) => (
+                <TableRow
+                  key={row.id}
+                  data-state={row.getIsSelected() && "selected"}
+                >
+                  {row.getVisibleCells().map((cell) => (
+                    <TableCell key={cell.id}>
+                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                    </TableCell>
+                  ))}
+                </TableRow>
+              ))
+            ) : (
+              <TableRow>
+                <TableCell colSpan={columns.length} className="h-24 text-center">
+                  No results.
+                </TableCell>
+              </TableRow>
+            )}
+          </TableBody>
+        </Table>
+      </div>
+    </div>
+  )
+}
