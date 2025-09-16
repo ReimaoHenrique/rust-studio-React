@@ -1,0 +1,11 @@
+{
+  "qualquercoisa": [
+    {
+      "uuid": "1qeqw",
+      "name": "Alice",
+      "email": "alice@user.com",
+      "role": "Regular User",
+      "status": "Active"
+    }
+  ]
+}

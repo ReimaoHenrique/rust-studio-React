@@ -1,24 +1,25 @@
 import { useParams, Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { useEffect, useState } from "react";
-import { DataTable } from "@/components/DataTable";
-import { getColumnsForTable, DataShape } from "@/lib/columns";
+import DynamicTable from "@/components/DynamicTable";
 
 // importa todos os JSONs da pasta tables
 const modules = import.meta.glob("../tables/*.json", { eager: true });
 
-type AnyJson = Record<string, any>;
 
 // normaliza os dados para pegar array certo
 const normalizeTables = () => {
   const out: Record<string, any[]> = {};
   for (const path in modules) {
-    const fileName = path.split("/").pop()?.replace(".json", "")!.toLowerCase();
+    const fileName = path.split("/").pop()?.replace(".json", "")?.toLowerCase();
+    if (!fileName) continue;
+    
     const raw = (modules[path] as any).default ?? modules[path];
 
+    const firstKey = Object.keys(raw)[0];
     const dataArray = Array.isArray(raw)
       ? raw
-      : raw[fileName] || raw[fileName + "s"] || raw[Object.keys(raw)[0]] || [];
+      : raw[fileName] || raw[fileName + "s"] || (firstKey ? raw[firstKey] : []) || [];
 
     out[fileName] = dataArray;
   }
@@ -27,16 +28,30 @@ const normalizeTables = () => {
 
 const allTables = normalizeTables();
 
+// Função para gerar título mais amigável
+const getTableTitle = (tableKey: string): string => {
+  const titleMap: Record<string, string> = {
+    admin: "Administradores",
+    user: "Usuários",
+    users: "Usuários",
+    posts: "Posts",
+    products: "Produtos",
+    qualquercoisa: "Qualquer Coisa"
+  };
+  
+  return titleMap[tableKey] || tableKey.charAt(0).toUpperCase() + tableKey.slice(1);
+};
+
 export default function TablePage() {
   const { name } = useParams<{ name: string }>();
   const tableKey = name?.toLowerCase() ?? "";
-  const [data, setData] = useState<DataShape[]>([]);
+  const [data, setData] = useState<any[]>([]);
 
   useEffect(() => {
     setData(allTables[tableKey] || []);
   }, [tableKey]);
 
-  const columns = tableKey ? getColumnsForTable(tableKey) : [];
+  const tableTitle = getTableTitle(tableKey);
 
   return (
     <div className="p-6">
@@ -45,14 +60,10 @@ export default function TablePage() {
       </Button>
 
       <h1 className="text-2xl font-bold mb-4">
-        Tabela: <span className="capitalize">{tableKey}</span>
+        Tabela: <span>{tableTitle}</span>
       </h1>
 
-      {!data.length ? (
-        <p>Nenhum dado encontrado para a tabela "{tableKey}" 😢</p>
-      ) : (
-        <DataTable columns={columns} data={data} tableName={tableKey} />
-      )}
+      <DynamicTable data={data} tableName={tableKey} />
     </div>
   );
 }

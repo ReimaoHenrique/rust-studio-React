@@ -109,6 +109,36 @@ export const userColumns: ColumnDef<DataShape>[] = [
   createActionCell("users", usersFormFields),
 ]
 
+const adminFormFields = getFormFields([
+  { accessorKey: "name" },
+  { accessorKey: "email" },
+  { accessorKey: "role" },
+  { accessorKey: "permissions" },
+]);
+export const adminColumns: ColumnDef<DataShape>[] = [
+  { accessorKey: "id", header: "ID" },
+  { accessorKey: "name", header: "Name" },
+  { accessorKey: "email", header: "Email" },
+  { accessorKey: "role", header: "Role" },
+  { accessorKey: "permissions", header: "Permissions" },
+  createActionCell("admin", adminFormFields),
+]
+
+const userTableFormFields = getFormFields([
+  { accessorKey: "name" },
+  { accessorKey: "email" },
+  { accessorKey: "role" },
+  { accessorKey: "status" },
+]);
+export const userTableColumns: ColumnDef<DataShape>[] = [
+  { accessorKey: "id", header: "ID" },
+  { accessorKey: "name", header: "Name" },
+  { accessorKey: "email", header: "Email" },
+  { accessorKey: "role", header: "Role" },
+  { accessorKey: "status", header: "Status" },
+  createActionCell("user", userTableFormFields),
+]
+
 const postsFormFields = getFormFields([
   { accessorKey: "title" },
   { accessorKey: "author" },
@@ -139,6 +169,10 @@ export const getColumnsForTable = (tableName: string): ColumnDef<DataShape>[] =>
   switch (tableName) {
     case 'users':
       return userColumns;
+    case 'admin':
+      return adminColumns;
+    case 'user':
+      return userTableColumns;
     case 'posts':
       return postColumns;
     case 'products':
